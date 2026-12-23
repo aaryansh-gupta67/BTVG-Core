@@ -9,4 +9,5 @@ android {
         versionCode 10011
         versionName '1.0.011'
     }
+    sourceSets { main { assets.srcDirs = ['src/main/assets', '../../assets'] } }
 }
