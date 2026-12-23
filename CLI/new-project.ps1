@@ -18,6 +18,33 @@ if (Test-Path $project) { throw "The project folder already exists: $project" }
 $directories = @("src","firmware","include","libraries","assets","build")
 foreach ($dir in $directories) { New-Item -ItemType Directory -Path (Join-Path $project $dir) -Force | Out-Null }
 $nl = [Environment]::NewLine
+$sourceTemplates = [ordered]@{
+    "main.c" = "/* C source entry point for " + $name + " */"
+    "main.cpp" = "// C++ source entry point for " + $name
+    "main.py" = "# Python source entry point for " + $name
+    "main.js" = "// JavaScript source entry point for " + $name
+    "main.ts" = "// TypeScript source entry point for " + $name
+    "Main.java" = "class Main { public static void main(String[] args) { System.out.println('" + $name + "'); } }"
+    "Program.cs" = "Console.WriteLine('" + $name + "');"
+    "main.rs" = "fn main() { println!('" + $name + "'); }"
+    "main.go" = "package main" + $nl + "func main() {}"
+    "index.php" = "<?php // PHP source entry point for " + $name
+    "main.rb" = "puts '" + $name + "'"
+    "main.swift" = "print('" + $name + "')"
+    "Main.kt" = "fun main() { println('" + $name + "') }"
+    "main.dart" = "void main() { print('" + $name + "'); }"
+    "main.lua" = "print('" + $name + "')"
+    "main.r" = "message('" + $name + "')"
+    "main.pl" = "print '" + $name + "\n';"
+    "main.asm" = "; Assembly source entry point for " + $name
+    ($name + ".ino") = "void setup() {}" + $nl + "void loop() {}"
+    "index.html" = "<!doctype html><html><head><link rel='stylesheet' href='style.css'></head><body><h1>" + $name + "</h1></body></html>"
+    "style.css" = "body { font-family: sans-serif; }"
+    "schema.sql" = "-- SQL schema for " + $name
+}
+foreach ($entry in $sourceTemplates.GetEnumerator()) {
+    Set-Content -LiteralPath (Join-Path $src $entry.Key) -Value $entry.Value -Encoding UTF8
+}
 $cdsText = "// BTVG:Core complete sketch: " + $name + $nl + "// Add selected language source files under src/." + $nl
 Set-Content -LiteralPath (Join-Path $project ($name + ".cds")) -Value $cdsText -Encoding UTF8
 $fwText = "# BTVG:Core firmware project" + $nl + "# Project: " + $name + $nl + "# Sources: ../src/" + $nl + "# Compiled output: " + $name + ".sdcs" + $nl + "# Select a compatible board and toolchain before building." + $nl
