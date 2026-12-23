@@ -19,29 +19,30 @@ $directories = @("src","firmware","include","libraries","assets","build")
 foreach ($dir in $directories) { New-Item -ItemType Directory -Path (Join-Path $project $dir) -Force | Out-Null }
 $nl = [Environment]::NewLine
 $sourceTemplates = [ordered]@{
-    "main.c" = "/* C source entry point for " + $name + " */"
-    "main.cpp" = "// C++ source entry point for " + $name
-    "main.py" = "# Python source entry point for " + $name
-    "main.js" = "// JavaScript source entry point for " + $name
-    "main.ts" = "// TypeScript source entry point for " + $name
+    "main.c" = "/* C source entry point */"
+    "main.cpp" = "// C++ source entry point"
+    "main.py" = "# Python / MicroPython source entry point"
+    "main.js" = "// JavaScript source entry point"
+    "main.ts" = "// TypeScript source entry point"
     "Main.java" = "class Main { public static void main(String[] args) { System.out.println(args.length); } }"
     "Program.cs" = "System.Console.WriteLine(System.Environment.Version);"
-    "main.rs" = "fn main() { println!(\"{}\", 1); }"
-    "main.go" = "package main" + $nl + "func main() {}"
-    "index.php" = "<?php // PHP source entry point for " + $name
-    "main.rb" = "puts '" + $name + "'"
+    "main.rs" = 'fn main() { println!("{}", 1); }'
+    "main.go" = "package main"
+    "index.php" = "<?php // PHP source entry point"
+    "main.rb" = "puts 1"
     "main.swift" = "print(1)"
     "Main.kt" = "fun main() { println(1) }"
     "main.dart" = "void main() { print(1); }"
     "main.lua" = "print(1)"
     "main.r" = "print(1)"
     "main.pl" = "print 1;"
-    "main.asm" = "; Assembly source entry point for " + $name
-    "index.html" = "<!doctype html><html><head><link rel='stylesheet' href='style.css'></head><body><h1>" + $name + "</h1></body></html>"
+    "main.asm" = "; Assembly source entry point"
+    "index.html" = "<html><body><h1>BTVG:Core project</h1></body></html>"
     "style.css" = "body { font-family: sans-serif; }"
-    "schema.sql" = "-- SQL schema for " + $name
+    "schema.sql" = "-- SQL schema"
 }
-$sourceTemplates[$name + ".ino"] = "void setup() {}" + $nl + "void loop() {}"
+$sourceTemplates["$name.ino"] = "void setup() {}" + $nl + "void loop() {}"
+
 foreach ($entry in $sourceTemplates.GetEnumerator()) {
     Set-Content -LiteralPath (Join-Path $src $entry.Key) -Value $entry.Value -Encoding UTF8
 }
