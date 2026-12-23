@@ -161,7 +161,7 @@
     },
     {
       "name": "C#",
-      "manager": ".NET",
+      "manager": "winget",
       "packageId": "Microsoft.DotNet.SDK.10",
       "defaultSelected": true
     },
