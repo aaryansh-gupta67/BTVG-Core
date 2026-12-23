@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">BTVG Core</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123d83"/>
+      <stop offset="1" stop-color="#07152f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#66e5ff"/>
+      <stop offset="1" stop-color="#2388ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bg)"/>
+  <path d="M76 64h62c37 0 58 18 58 47 0 19-10 33-28 40 22 6 34 22 34 45 0 34-25 52-65 52H76V64zm38 34v39h22c14 0 22-7 22-20s-8-19-23-19h-21zm0 71v44h26c17 0 26-8 26-22s-9-22-27-22h-25z" fill="url(#accent)" transform="translate(0 -20) scale(.9 1)"/>
+  <circle cx="188" cy="190" r="11" fill="#fff"/>
+</svg>
