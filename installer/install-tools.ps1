@@ -125,33 +125,63 @@ foreach ($name in $selectedNames) {
             "winget" {
                 if (-not $winget) { throw "winget is unavailable. Install or update Windows App Installer, then retry." }
                 if (-not $installedIds.ContainsKey($tool.packageId)) {
-                    Write-Host ("Installing " + $tool.packageId + " with Windows Package Manager...")
-                    & winget.exe install --id $tool.packageId --exact --source winget --accept-source-agreements --accept-package-agreements
-                    if ($LASTEXITCODE -ne 0) { throw ("winget returned exit code " + $LASTEXITCODE) }
-                    $installedIds[$tool.packageId] = $true
-                    $owned += [pscustomobject]@{ name=$tool.name; manager="winget"; packageId=$tool.packageId }
+                    Write-Host ("Checking whether " + $tool.packageId + " is already installed...")
+                    $existing = & winget.exe list --id $tool.packageId --exact --source winget 2>&1
+                    $wasInstalled = (($existing | Out-String) -match [regex]::Escape($tool.packageId))
+                    if ($wasInstalled) {
+                        $installedIds[$tool.packageId] = "existing"
+                    } else {
+                        Write-Host ("Installing " + $tool.packageId + " with Windows Package Manager...")
+                        if ($tool.name -in @("C++","Visual Studio Build Tools")) {
+                            & winget.exe install --id $tool.packageId --exact --source winget --override "--wait --quiet --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended" --accept-source-agreements --accept-package-agreements
+                        } else {
+                            & winget.exe install --id $tool.packageId --exact --source winget --accept-source-agreements --accept-package-agreements
+                        }
+                        if ($LASTEXITCODE -ne 0) { throw ("winget returned exit code " + $LASTEXITCODE) }
+                        $installedIds[$tool.packageId] = "new"
+                        $owned += [pscustomobject]@{ name=$tool.name; manager="winget"; packageId=$tool.packageId }
+                        $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+                    }
                 }
-                $status = "INSTALLED / PACKAGE MANAGER"
-                $location = "Managed by winget; executable location is resolved through PATH or the package's vendor default."
+                if ($installedIds[$tool.packageId] -eq "existing") {
+                    $status = "ALREADY INSTALLED - NOT MANAGED"
+                    $location = "Detected by winget. BTVG:Core will not remove this pre-existing package."
+                } else {
+                    $status = "INSTALLED / PACKAGE MANAGER"
+                    $location = "Managed by winget; executable location is resolved through PATH or the package's vendor default."
+                }
             }
             "npm" {
                 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw "Node.js/npm is required. Select Node.js and run this wizard again." }
-                Write-Host ("Installing npm package " + $tool.packageId + "...")
-                & npm install --global $tool.packageId
-                if ($LASTEXITCODE -ne 0) { throw ("npm returned exit code " + $LASTEXITCODE) }
-                $status = "INSTALLED"
-                $location = (& npm root --global 2>$null | Select-Object -First 1)
-                $owned += [pscustomobject]@{ name=$tool.name; manager="npm"; packageId=$tool.packageId }
+                $existing = & npm list --global --depth=0 $tool.packageId 2>$null
+                if ($LASTEXITCODE -eq 0) {
+                    $status = "ALREADY INSTALLED - NOT MANAGED"
+                    $location = (& npm root --global 2>$null | Select-Object -First 1)
+                } else {
+                    Write-Host ("Installing npm package " + $tool.packageId + "...")
+                    & npm install --global $tool.packageId
+                    if ($LASTEXITCODE -ne 0) { throw ("npm returned exit code " + $LASTEXITCODE) }
+                    $status = "INSTALLED"
+                    $location = (& npm root --global 2>$null | Select-Object -First 1)
+                    $owned += [pscustomobject]@{ name=$tool.name; manager="npm"; packageId=$tool.packageId }
+                }
             }
             "pip" {
                 if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw "Python is required. Select Python and run this wizard again." }
+                $newCount = 0
                 foreach ($pkg in ($tool.packageId -split " ")) {
-                    Write-Host ("Installing Python package " + $pkg + "...")
-                    & python -m pip install --upgrade $pkg
-                    if ($LASTEXITCODE -ne 0) { throw ("pip failed for " + $pkg) }
-                    $owned += [pscustomobject]@{ name=$tool.name; manager="pip"; packageId=$pkg }
+                    & python -m pip show $pkg *> $null
+                    if ($LASTEXITCODE -eq 0) {
+                        Write-Host ($pkg + " is already installed; leaving it unmanaged.")
+                    } else {
+                        Write-Host ("Installing Python package " + $pkg + "...")
+                        & python -m pip install --upgrade $pkg
+                        if ($LASTEXITCODE -ne 0) { throw ("pip failed for " + $pkg) }
+                        $owned += [pscustomobject]@{ name=$tool.name; manager="pip"; packageId=$pkg }
+                        $newCount++
+                    }
                 }
-                $status = "INSTALLED"
+                $status = if ($newCount -gt 0) { "INSTALLED" } else { "ALREADY INSTALLED - NOT MANAGED" }
                 $location = (& python -m site --user-site | Select-Object -First 1)
             }
             "bundled" {
