@@ -4,7 +4,7 @@ Unicode True
 !define VERSION "1.0.011"
 !define PUBLISHER "BTVG95"
 !define UNINSTALLER "$INSTDIR\BTVG-Core-Uninstall.exe"
-Name "\${PRODUCT} \${VERSION}"
+Name "${PRODUCT} ${VERSION}"
 OutFile "BTVG-Core-Setup.exe"
 InstallDir "$PROGRAMFILES64\BTVG95\BTVG-Core"
 RequestExecutionLevel admin
@@ -19,13 +19,17 @@ SetCompressor /SOLID lzma
 Section "BTVG:Core"
   SetOutPath "$INSTDIR"
   File /r "package\*.*"
-  WriteUninstaller "\${UNINSTALLER}"
+  WriteUninstaller "${UNINSTALLER}"
+  FileOpen $0 "$INSTDIR\BTVG-Core.install.json" w
+  FileWrite $0 "{$\"product$\":$\"BTVG:Core$\",$\"publisher$\":$\"BTVG95$\",$\"version$\":$\"1.0.011$\",$\"installLocation$\":$\"$INSTDIR$\"}"
+  FileClose $0
+  WriteRegStr HKCU "Software\BTVG95\BTVG-Core" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "Software\BTVG95\BTVG-Core" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "DisplayName" "\${PRODUCT}"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "DisplayVersion" "\${VERSION}"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "Publisher" "\${PUBLISHER}"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "DisplayName" "${PRODUCT}"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "Publisher" "${PUBLISHER}"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "UninstallString" '"\${UNINSTALLER}"'
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core" "UninstallString" '"${UNINSTALLER}"'
   CreateDirectory "$SMPROGRAMS\BTVG95"
   CreateShortcut "$SMPROGRAMS\BTVG95\BTVG:Core.lnk" "$INSTDIR\BTVG-Core.exe"
 SectionEnd
