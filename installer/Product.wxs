@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="BTVG:Core" Language="1033" Version="1.0.011" Manufacturer="BTVG95" UpgradeCode="9A86C1D2-8D93-4E25-8A32-11B7B0A1C011">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of BTVG:Core is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_InstallDir" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="BTVGDIR" Name="BTVG95">
+          <Directory Id="INSTALLFOLDER" Name="BTVG-Core" />
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="ProductFeature" Title="BTVG:Core" Level="1">
+      <ComponentGroupRef Id="PayloadComponents" />
+    </Feature>
+  </Product>
+</Wix>
