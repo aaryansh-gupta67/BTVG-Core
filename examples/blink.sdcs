@@ -1,0 +1,8 @@
+# Illustrative BTVG:Core MicroPython sketch.
+# Requires the future BTVG:Core MicroPython port.
+from btvg_core import Pin
+from time import sleep_ms
+led = Pin("LED", Pin.OUT)
+while True:
+    led.toggle()
+    sleep_ms(500)
