@@ -6,9 +6,6 @@
     <MediaTemplate EmbedCab="yes" />
     <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
     <UIRef Id="WixUI_InstallDir" />
-    <Feature Id="ProductFeature" Title="BTVG:Core" Level="1">
-      <ComponentGroupRef Id="PayloadComponents" />
-    </Feature>
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="BTVGDIR" Name="BTVG95">
@@ -16,5 +13,8 @@
         </Directory>
       </Directory>
     </Directory>
+    <Feature Id="ProductFeature" Title="BTVG:Core" Level="1">
+      <ComponentGroupRef Id="PayloadComponents" />
+    </Feature>
   </Product>
 </Wix>
