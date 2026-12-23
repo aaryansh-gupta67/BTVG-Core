@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "product": "BTVG:Core",
+  "version": "1.0.011",
+  "tools": [
+    {
+      "name": "Python",
+      "manager": "winget",
+      "packageId": "Python.Python.3.13",
+      "defaultSelected": true
+    },
+    {
+      "name": "C",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "C++",
+      "manager": "winget",
+      "packageId": "Microsoft.VisualStudio.2022.BuildTools",
+      "defaultSelected": true
+    },
+    {
+      "name": "Arduino IDE",
+      "manager": "winget",
+      "packageId": "Arduino.ArduinoIDE",
+      "defaultSelected": true
+    },
+    {
+      "name": "Arduino CLI",
+      "manager": "winget",
+      "packageId": "Arduino.ArduinoCLI",
+      "defaultSelected": true
+    },
+    {
+      "name": "MicroPython tools",
+      "manager": "pip",
+      "packageId": "mpremote esptool",
+      "defaultSelected": true
+    },
+    {
+      "name": "Node.js",
+      "manager": "winget",
+      "packageId": "OpenJS.NodeJS.LTS",
+      "defaultSelected": true
+    },
+    {
+      "name": "Git",
+      "manager": "winget",
+      "packageId": "Git.Git",
+      "defaultSelected": true
+    },
+    {
+      "name": "CMake",
+      "manager": "winget",
+      "packageId": "Kitware.CMake",
+      "defaultSelected": true
+    },
+    {
+      "name": "PlatformIO",
+      "manager": "pip",
+      "packageId": "platformio",
+      "defaultSelected": true
+    },
+    {
+      "name": "ESP-IDF",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Raspberry Pi Pico SDK",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "BBC micro:bit V2 tools",
+      "manager": "pip",
+      "packageId": "uflash",
+      "defaultSelected": true
+    },
+    {
+      "name": "HTML & CSS tools",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Vite",
+      "manager": "npm",
+      "packageId": "vite",
+      "defaultSelected": true
+    },
+    {
+      "name": "Angular tools",
+      "manager": "npm",
+      "packageId": "@angular/cli",
+      "defaultSelected": true
+    },
+    {
+      "name": "React tools",
+      "manager": "npm",
+      "packageId": "create-vite",
+      "defaultSelected": true
+    },
+    {
+      "name": "npm",
+      "manager": "bundled",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "SQL",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Perl",
+      "manager": "winget",
+      "packageId": "StrawberryPerl.StrawberryPerl",
+      "defaultSelected": true
+    },
+    {
+      "name": "Lua",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Ruby",
+      "manager": "winget",
+      "packageId": "RubyInstallerTeam.RubyWithDevKit.3.4",
+      "defaultSelected": true
+    },
+    {
+      "name": "Kotlin",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Go",
+      "manager": "winget",
+      "packageId": "GoLang.Go",
+      "defaultSelected": true
+    },
+    {
+      "name": "TypeScript",
+      "manager": "npm",
+      "packageId": "typescript",
+      "defaultSelected": true
+    },
+    {
+      "name": "Java",
+      "manager": "winget",
+      "packageId": "EclipseAdoptium.Temurin.21.JDK",
+      "defaultSelected": true
+    },
+    {
+      "name": "C#",
+      "manager": ".NET",
+      "packageId": "Microsoft.DotNet.SDK.10",
+      "defaultSelected": true
+    },
+    {
+      "name": "JavaScript",
+      "manager": "bundled",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Rust",
+      "manager": "winget",
+      "packageId": "Rustlang.Rustup",
+      "defaultSelected": true
+    },
+    {
+      "name": "Swift",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "PHP",
+      "manager": "winget",
+      "packageId": "PHP.PHP",
+      "defaultSelected": true
+    },
+    {
+      "name": "Dart",
+      "manager": "winget",
+      "packageId": "Google.DartSDK",
+      "defaultSelected": true
+    },
+    {
+      "name": "R",
+      "manager": "winget",
+      "packageId": "RProject.R",
+      "defaultSelected": true
+    },
+    {
+      "name": "Assembly",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": "Ninja",
+      "manager": "winget",
+      "packageId": "Ninja-build.Ninja",
+      "defaultSelected": true
+    },
+    {
+      "name": "Visual Studio Build Tools",
+      "manager": "winget",
+      "packageId": "Microsoft.VisualStudio.2022.BuildTools",
+      "defaultSelected": true
+    },
+    {
+      "name": "LLVM / Clang",
+      "manager": "winget",
+      "packageId": "LLVM.LLVM",
+      "defaultSelected": true
+    },
+    {
+      "name": "Vulkan SDK",
+      "manager": "winget",
+      "packageId": "LunarG.VulkanSDK",
+      "defaultSelected": true
+    },
+    {
+      "name": "GDB debugger",
+      "manager": "manual",
+      "packageId": "",
+      "defaultSelected": true
+    },
+    {
+      "name": ".NET SDK",
+      "manager": "winget",
+      "packageId": "Microsoft.DotNet.SDK.10",
+      "defaultSelected": true
+    }
+  ]
+}
