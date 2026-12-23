@@ -60,5 +60,5 @@ Write-Host ""
 Write-Host "Project created:" -ForegroundColor Green
 Write-Host $project
 Write-Host ("  " + $name + ".cds")
-Write-Host ("  firmware\" + $name + ".fwcds")
+Write-Host "  firmware\firmware.fwcds"
 Write-Host "  src\ include\ libraries\ assets\ build\"
