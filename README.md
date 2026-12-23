@@ -1,62 +1,39 @@
-# BTVG-Core
-BTVG95 custom processors, microcontrollers, IDE, firmware and development ecosystem
+# BTVG:Core
 
-## Trial 1.0 — 28 workspace modules
+**Version:** 1.0.011  
+**Publisher:** BTVG95  
+**Platforms:** Windows, Linux and macOS
 
-1. BTVG:Studio
-2. BTVG:Editor
-3. BTVG:Projects
-4. BTVG:Builder
-5. BTVG:Compiler
-6. BTVG:Debugger
-7. BTVG:Terminal
-8. BTVG:Designer
-9. BTVG:Database
-10. BTVG:AI
-11. BTVG:Extensions
-12. BTVG:Packages
-13. BTVG:Git
-14. BTVG:Cloud
-15. BTVG:Simulator
-16. BTVG:Device Manager
-17. BTVG:Firmware
-18. BTVG:MicroPython
-19. BTVG:Arduino
-20. BTVG:Web
-21. BTVG:Mobile
-22. BTVG:Desktop
-23. BTVG:Game Studio
-24. BTVG:Docs
-25. BTVG:Settings
-26. BTVG:Updater
-27. BTVG:Testing
-28. BTVG:Deployment
+BTVG:Core is a cross-platform starting point for the BTVG95 development workspace. This foundation release includes a C++ launcher, branded dashboard, 28-module directory and a setup-preferences wizard.
 
-The first trial provides a native C++ Windows desktop shell displaying all 28 module entry cards. These are initial workspace entry points; the complete editors, compilers, debuggers, cloud services and device integrations will be implemented in later stages.
+## What works in this foundation release
 
-## Language roadmap
+- Native C++ launcher for Windows, Linux and macOS; opens the bundled dashboard in the system browser.
+- Responsive dark-blue dashboard with BTVG:Core branding and Inter typography (internet connection is needed to fetch the web font; system fonts are used as fallback).
+- Directory of all 28 planned workspace modules.
+- One setup assistant with welcome, module selection, custom setup ("None of these"), installation-folder preference and JSON export.
+- CMake build and GitHub Actions packaging for Windows, Linux and macOS.
 
-C, C++, C#, Java, Kotlin, Python, MicroPython, JavaScript, TypeScript, HTML and CSS. A language is considered executable/supported only after its toolchain or runtime integration and tests are implemented.
+## Important scope note
 
-## Build the Windows trial
+The setup assistant **saves preferences only**. It does not install IDEs or development toolchains yet. The 28 entries are workspace areas, not 28 completed applications. Individual integrations, actual installation and update services will be delivered in later releases. This avoids presenting placeholder modules as working software.
 
-Requirements: Visual Studio with the Desktop development with C++ workload and CMake 3.24+.
+## Build
 
-```powershell
-cmake -S . -B build -A x64
+Requirements: CMake 3.24+ and a C++20 compiler.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
+cmake --install build --prefix package
 ```
 
-The executable is generated at `build/Release/BTVG-Core.exe`.
+Keep the `assets` folder beside the executable. Launch `BTVG-Core` (or `BTVG-Core.exe`) to open the dashboard.
 
 ## GitHub Actions
 
-The **BTVG:Core Windows Trial** workflow builds the EXE on pushes, pull requests and manual runs. Download the `BTVG-Core-Windows-Trial` artifact from a successful Actions run.
+The **BTVG:Core 1.0.011 Foundation Builds** workflow creates separate ZIP artifacts for Windows, Linux and macOS. The executable and dashboard assets are packaged together.
 
-## Hardware connection safety
+## Device status
 
-USB port detection alone must never mark a device as connected. The device status must change only after the selected communication protocol receives and validates a response from the device.
-
-## Trial status
-
-Trial 1.0 — initial dashboard shell and Windows build pipeline. The other modules are planned entry points, not yet fully implemented applications.
+No hardware connection is assumed. Future device support must verify a real protocol response before displaying a device as connected.
