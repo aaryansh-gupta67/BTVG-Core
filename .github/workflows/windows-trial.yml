@@ -1,3 +1,4 @@
+
 name: BTVG:Core Windows Trial
 
 on:
@@ -14,6 +15,7 @@ jobs:
   build-windows:
     name: Build Windows EXE
     runs-on: windows-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,10 +26,23 @@ jobs:
       - name: Build
         run: cmake --build build --config Release --parallel
 
+      - name: Locate executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem build -Recurse -Filter *.exe |
+            Where-Object { $_.Name -notmatch 'uninstall' } |
+            Select-Object -First 1
+
+          if (-not $exe) {
+            throw "No EXE was generated!"
+          }
+
+          Write-Host "Found executable: $($exe.FullName)"
+
       - name: Upload trial executable
         uses: actions/upload-artifact@v4
         with:
           name: BTVG-Core-Windows-Trial
-          path: build/Release/BTVG-Core.exe
+          path: build/**/*.exe
           if-no-files-found: error
           retention-days: 14
