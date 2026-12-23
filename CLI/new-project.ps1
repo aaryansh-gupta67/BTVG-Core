@@ -24,17 +24,17 @@ $sourceTemplates = [ordered]@{
     "main.py" = "# Python source entry point for " + $name
     "main.js" = "// JavaScript source entry point for " + $name
     "main.ts" = "// TypeScript source entry point for " + $name
-    "Main.java" = "class Main { public static void main(String[] args) { System.out.println('" + $name + "'); } }"
-    "Program.cs" = "Console.WriteLine('" + $name + "');"
-    "main.rs" = "fn main() { println!('" + $name + "'); }"
+    "Main.java" = "class Main { public static void main(String[] args) { System.out.println(args.length); } }"
+    "Program.cs" = "Console.WriteLine(Environment.Version);"
+    "main.rs" = "fn main() { println!(\"{}\", 1); }"
     "main.go" = "package main" + $nl + "func main() {}"
     "index.php" = "<?php // PHP source entry point for " + $name
     "main.rb" = "puts '" + $name + "'"
     "main.swift" = "print('" + $name + "')"
-    "Main.kt" = "fun main() { println('" + $name + "') }"
-    "main.dart" = "void main() { print('" + $name + "'); }"
-    "main.lua" = "print('" + $name + "')"
-    "main.r" = "message('" + $name + "')"
+    "Main.kt" = "fun main() { println(1) }"
+    "main.dart" = "void main() { print(1); }"
+    "main.lua" = "print(1)"
+    "main.r" = "print(1)"
     "main.pl" = "print '" + $name + "\n';"
     "main.asm" = "; Assembly source entry point for " + $name
     ($name + ".ino") = "void setup() {}" + $nl + "void loop() {}"
@@ -51,6 +51,10 @@ $fwText = "# BTVG:Core firmware project" + $nl + "# Project: " + $name + $nl + "
 Set-Content -LiteralPath (Join-Path (Join-Path $project "firmware") ($name + ".fwcds")) -Value $fwText -Encoding UTF8
 Set-Content -LiteralPath (Join-Path (Join-Path $project "firmware") "README.md") -Value "The compiled .sdcs binary is generated here after a successful target-specific build. It is not created as an empty placeholder." -Encoding UTF8
 Set-Content -LiteralPath (Join-Path $project "README.md") -Value ("# " + $name + $nl + $nl + "BTVG:Core project. Main descriptor: " + $name + ".cds. Firmware project: firmware/" + $name + ".fwcds.") -Encoding UTF8
+$projectRegistry = "HKCU:\Software\BTVG95\BTVG-Core\Projects"
+New-Item -Path $projectRegistry -Force | Out-Null
+$projectId = [Guid]::NewGuid().ToString("N")
+New-ItemProperty -Path $projectRegistry -Name $projectId -Value $project -PropertyType String -Force | Out-Null
 Write-Host ""
 Write-Host "Project created:" -ForegroundColor Green
 Write-Host $project
