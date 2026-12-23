@@ -41,4 +41,6 @@ remove_files:
   RMDir "$SMPROGRAMS\BTVG95"
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core"
   DeleteRegKey HKLM "Software\BTVG95\BTVG-Core"
+  Delete "$INSTDIR\BTVG-Core-Uninstall.exe"
+  RMDir "$INSTDIR"
 SectionEnd
