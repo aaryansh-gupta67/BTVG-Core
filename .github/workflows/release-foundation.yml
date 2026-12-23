@@ -40,8 +40,8 @@ jobs:
             }
           }
           $manifest = Get-Content installer/tools.json -Raw | ConvertFrom-Json
-          if ($manifest.tools.Count -ne 39) { throw ("Expected 39 tool entries; found " + $manifest.tools.Count) }
-          Write-Host "PowerShell syntax and 39-tool manifest validated."
+          if ($manifest.tools.Count -ne 40) { throw ("Expected 40 tool entries; found " + $manifest.tools.Count) }
+          Write-Host "PowerShell syntax and 40-tool manifest validated."
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
