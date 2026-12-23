@@ -62,6 +62,7 @@ $form.Controls.Add($cancel)
 if ($form.ShowDialog() -ne [Windows.Forms.DialogResult]::OK) { Write-Host "Uninstall cancelled."; exit 1 }
 
 $regPath = "HKCU:\Software\BTVG95\BTVG-Core"
+$uninstallRegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core"
 $installPath = $null
 if (Test-Path $regPath) {
     $reg = Get-ItemProperty $regPath
@@ -94,16 +95,24 @@ if ($data.Checked) {
     if (Test-Path $documentsProjects) { Remove-Item -LiteralPath $documentsProjects -Recurse -Force }
 }
 if (Test-Path $regPath) { Remove-Item -Path $regPath -Recurse -Force }
+if (Test-Path $uninstallRegPath) { Remove-Item -Path $uninstallRegPath -Recurse -Force }
+$cliPath = if ($installPath) { Join-Path $installPath "CLI" } else { $null }
+if ($cliPath) {
+    $userPath = [Environment]::GetEnvironmentVariable("Path","User")
+    $remaining = @($userPath -split ";" | Where-Object { $_ -and $_.TrimEnd("\") -ne $cliPath.TrimEnd("\") })
+    [Environment]::SetEnvironmentVariable("Path",($remaining -join ";"),"User")
+}
 if (Test-Path $inventoryPath) { Remove-Item -LiteralPath $inventoryPath -Force }
 if ($installPath -and (Test-Path $installPath)) {
     $resolved = (Resolve-Path $installPath).Path
     $allowed = [IO.Path]::GetFullPath($resolved).TrimEnd('\')
     $leaf = Split-Path $allowed -Leaf
-    if ($leaf -eq "BTVG-Core" -and $allowed -match '^[A-Za-z]:\\Program Files( \(x86\))?\\BTVG95\\BTVG-Core$') {
-        $cleanup = "cmd.exe /c timeout /t 2 /nobreak >nul & rmdir /s /q """ + $allowed + """"
+    $cliMarker = Join-Path $allowed "CLI\bc.ps1"
+    if ($leaf -eq "BTVG-Core" -and (Test-Path $cliMarker)) {
+        $cleanup = "timeout /t 2 /nobreak >nul & rmdir /s /q """ + $allowed + """"
         Start-Process -FilePath "cmd.exe" -ArgumentList @("/c",$cleanup) -WindowStyle Hidden
     } else {
-        Write-Warning "The registered installation path is custom or outside the managed default. Its contents were left in place for safety: $allowed"
+        Write-Warning "The registered folder does not contain the BTVG:Core CLI marker. Its contents were left in place for safety: $allowed"
     }
 }
 Write-Host "BTVG:Core removal routine completed. Independently installed tools and personal files were preserved." -ForegroundColor Green
