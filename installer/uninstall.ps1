@@ -4,62 +4,62 @@ $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
-$form = New-Object Windows.Forms.Form
+$form = New-Object System.Windows.Forms.Form
 $form.Text = "BTVG:Core Uninstaller"
 $form.StartPosition = "CenterScreen"
-$form.Size = New-Object Drawing.Size(570,300)
-$form.BackColor = [Drawing.Color]::FromArgb(8,22,45)
-$form.ForeColor = [Drawing.Color]::White
-$form.Font = New-Object Drawing.Font("Segoe UI",10)
+$form.Size = New-Object System.Drawing.Size(570,300)
+$form.BackColor = [System.Drawing.Color]::FromArgb(8,22,45)
+$form.ForeColor = [System.Drawing.Color]::White
+$form.Font = New-Object System.Drawing.Font("Segoe UI",10)
 
-$title = New-Object Windows.Forms.Label
+$title = New-Object System.Windows.Forms.Label
 $title.Text = "Uninstall BTVG:Core"
-$title.Font = New-Object Drawing.Font("Segoe UI",18,[Drawing.FontStyle]::Bold)
-$title.ForeColor = [Drawing.Color]::FromArgb(88,220,247)
-$title.Location = New-Object Drawing.Point(22,18)
-$title.Size = New-Object Drawing.Size(500,36)
+$title.Font = New-Object System.Drawing.Font("Segoe UI",18,[System.Drawing.FontStyle]::Bold)
+$title.ForeColor = [System.Drawing.Color]::FromArgb(88,220,247)
+$title.Location = New-Object System.Drawing.Point(22,18)
+$title.Size = New-Object System.Drawing.Size(500,36)
 $form.Controls.Add($title)
 
-$core = New-Object Windows.Forms.CheckBox
+$core = New-Object System.Windows.Forms.CheckBox
 $core.Text = "Remove BTVG:Core"
 $core.Checked = $true
 $core.Enabled = $false
-$core.Location = New-Object Drawing.Point(28,78)
-$core.Size = New-Object Drawing.Size(490,28)
+$core.Location = New-Object System.Drawing.Point(28,78)
+$core.Size = New-Object System.Drawing.Size(490,28)
 $form.Controls.Add($core)
 
-$tools = New-Object Windows.Forms.CheckBox
+$tools = New-Object System.Windows.Forms.CheckBox
 $tools.Text = "Remove tools installed by BTVG:Core"
 $tools.Checked = $true
 $tools.Enabled = $false
-$tools.Location = New-Object Drawing.Point(28,116)
-$tools.Size = New-Object Drawing.Size(490,28)
+$tools.Location = New-Object System.Drawing.Point(28,116)
+$tools.Size = New-Object System.Drawing.Size(490,28)
 $form.Controls.Add($tools)
 
-$data = New-Object Windows.Forms.CheckBox
+$data = New-Object System.Windows.Forms.CheckBox
 $data.Text = "Remove user projects and personal data"
 $data.Checked = $false
-$data.Location = New-Object Drawing.Point(28,154)
-$data.Size = New-Object Drawing.Size(490,28)
+$data.Location = New-Object System.Drawing.Point(28,154)
+$data.Size = New-Object System.Drawing.Size(490,28)
 $form.Controls.Add($data)
 
-$ok = New-Object Windows.Forms.Button
+$ok = New-Object System.Windows.Forms.Button
 $ok.Text = "Uninstall"
-$ok.Location = New-Object Drawing.Point(370,210)
-$ok.Size = New-Object Drawing.Size(145,32)
-$ok.DialogResult = [Windows.Forms.DialogResult]::OK
+$ok.Location = New-Object System.Drawing.Point(370,210)
+$ok.Size = New-Object System.Drawing.Size(145,32)
+$ok.DialogResult = [System.Windows.Forms.DialogResult]::OK
 $form.AcceptButton = $ok
 $form.Controls.Add($ok)
 
-$cancel = New-Object Windows.Forms.Button
+$cancel = New-Object System.Windows.Forms.Button
 $cancel.Text = "Cancel"
-$cancel.Location = New-Object Drawing.Point(260,210)
-$cancel.Size = New-Object Drawing.Size(95,32)
-$cancel.DialogResult = [Windows.Forms.DialogResult]::Cancel
+$cancel.Location = New-Object System.Drawing.Point(260,210)
+$cancel.Size = New-Object System.Drawing.Size(95,32)
+$cancel.DialogResult = [System.Windows.Forms.DialogResult]::Cancel
 $form.CancelButton = $cancel
 $form.Controls.Add($cancel)
 
-if ($form.ShowDialog() -ne [Windows.Forms.DialogResult]::OK) { Write-Host "Uninstall cancelled."; exit 1 }
+if ($form.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { Write-Host "Uninstall cancelled."; exit 1 }
 
 $regPath = "HKCU:\Software\BTVG95\BTVG-Core"
 $uninstallRegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\BTVG-Core"
@@ -91,8 +91,19 @@ if (Test-Path $inventoryPath) {
 if ($data.Checked) {
     $localData = Join-Path $env:LOCALAPPDATA "BTVG95\BTVG-Core"
     if (Test-Path $localData) { Remove-Item -LiteralPath $localData -Recurse -Force }
-    $documentsProjects = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "BTVG-Core-Projects"
-    if (Test-Path $documentsProjects) { Remove-Item -LiteralPath $documentsProjects -Recurse -Force }
+    $projectsKey = "HKCU:\Software\BTVG95\BTVG-Core\Projects"
+    if (Test-Path $projectsKey) {
+        $projectEntries = Get-ItemProperty -Path $projectsKey
+        foreach ($property in $projectEntries.PSObject.Properties) {
+            if ($property.Name -notlike "PS*") {
+                $projectFolder = [string]$property.Value
+                if ($projectFolder -and (Test-Path (Join-Path $projectFolder "*.cds")) -and (Test-Path (Join-Path $projectFolder "firmware"))) {
+                    Remove-Item -LiteralPath $projectFolder -Recurse -Force
+                }
+            }
+        }
+        Remove-Item -Path $projectsKey -Recurse -Force
+    }
 }
 if (Test-Path $regPath) { Remove-Item -Path $regPath -Recurse -Force }
 if (Test-Path $uninstallRegPath) { Remove-Item -Path $uninstallRegPath -Recurse -Force }
