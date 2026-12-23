@@ -13,6 +13,7 @@ if(WIN32)
 endif()
 
 if(MSVC)
+  set_property(TARGET BTVG-Core PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
   target_compile_options(BTVG-Core PRIVATE /W4 /permissive-)
 else()
   target_compile_options(BTVG-Core PRIVATE -Wall -Wextra -Wpedantic)
