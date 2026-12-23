@@ -43,6 +43,7 @@ $list.BackColor = [System.Drawing.Color]::FromArgb(14,35,66)
 $list.ForeColor = [System.Drawing.Color]::White
 $list.BorderStyle = "FixedSingle"
 $list.View = [System.Windows.Forms.View]::Details
+$list.ShowGroups = $true
 $list.CheckBoxes = $true
 $list.FullRowSelect = $true
 $list.HideSelection = $false
