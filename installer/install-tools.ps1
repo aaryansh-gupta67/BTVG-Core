@@ -156,11 +156,11 @@ foreach ($name in $selectedNames) {
                 } else {
                     $status = "INSTALLED / PACKAGE MANAGER"
                     $location = "Managed by winget; executable location is resolved through PATH or the package's vendor default."
-                    $commandName = $commandMap[$tool.name]
-                    if ($commandName) {
-                        $detectedCommand = Get-Command $commandName -ErrorAction SilentlyContinue | Select-Object -First 1
-                        if ($detectedCommand) { $location = $detectedCommand.Source }
-                    }
+                }
+                $commandName = $commandMap[$tool.name]
+                if ($commandName) {
+                    $detectedCommand = Get-Command $commandName -ErrorAction SilentlyContinue | Select-Object -First 1
+                    if ($detectedCommand) { $location = $detectedCommand.Source }
                 }
             }
             "npm" {
