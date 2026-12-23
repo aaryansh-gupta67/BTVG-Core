@@ -55,6 +55,9 @@ $form.Controls.Add($ok)
 if ($form.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { Write-Host "Setup cancelled."; exit 1 }
 $installPath = [IO.Path]::GetFullPath($pathBox.Text.Trim())
 if ([string]::IsNullOrWhiteSpace($installPath)) { throw "An installation folder is required." }
+if ([IO.Path]::GetPathRoot($installPath) -eq $installPath) { throw "Choose a subfolder, not the drive root." }
+$protectedRoots = @($env:WINDIR,$env:ProgramFiles) | Where-Object { $_ }
+if ($protectedRoots | Where-Object { [IO.Path]::GetFullPath($_).TrimEnd("\") -eq $installPath.TrimEnd("\") }) { throw "Choose a dedicated BTVG:Core folder, not a Windows or Program Files root." }
 if ($installPath -eq [IO.Path]::GetFullPath($payloadRoot)) { throw "Choose a destination folder different from the extracted setup package." }
 New-Item -ItemType Directory -Path $installPath -Force | Out-Null
 Write-Host ("Installing BTVG:Core into " + $installPath) -ForegroundColor Cyan
@@ -63,6 +66,8 @@ Get-ChildItem -LiteralPath $payloadRoot -Force | Where-Object { $_.Name -notin @
 }
 New-Item -Path $regPath -Force | Out-Null
 Set-ItemProperty -Path $regPath -Name InstallLocation -Value $installPath
+$installMarker = [ordered]@{ product="BTVG:Core"; publisher="BTVG95"; version="1.0.011"; installLocation=$installPath }
+$installMarker | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $installPath "BTVG-Core.install.json") -Encoding UTF8
 $cliPath = Join-Path $installPath "CLI"
 $userPath = [Environment]::GetEnvironmentVariable("Path","User")
 $parts = @($userPath -split ";" | Where-Object { $_ })
