@@ -40,3 +40,7 @@ The foundation workflow builds Windows, Linux and macOS ZIP artifacts. This bran
 ## Device status
 
 No hardware connection is assumed. Device status must require a verified response over the selected protocol.
+
+## Installation artifacts
+
+The Windows workflow now compiles a setup EXE with NSIS and an MSI with WiX. The NSIS setup writes a standalone `BTVG-Core-Uninstall.exe` into the chosen install directory. The Android workflow builds a debug APK using the same dashboard assets. These outputs must pass CI before they are considered available. The Windows app is built with the MSVC runtime statically linked; it does not require a separate BTVG application DLL. No placeholder DLL is shipped.
