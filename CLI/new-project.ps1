@@ -25,23 +25,23 @@ $sourceTemplates = [ordered]@{
     "main.js" = "// JavaScript source entry point for " + $name
     "main.ts" = "// TypeScript source entry point for " + $name
     "Main.java" = "class Main { public static void main(String[] args) { System.out.println(args.length); } }"
-    "Program.cs" = "Console.WriteLine(Environment.Version);"
+    "Program.cs" = "System.Console.WriteLine(System.Environment.Version);"
     "main.rs" = "fn main() { println!(\"{}\", 1); }"
     "main.go" = "package main" + $nl + "func main() {}"
     "index.php" = "<?php // PHP source entry point for " + $name
     "main.rb" = "puts '" + $name + "'"
-    "main.swift" = "print('" + $name + "')"
+    "main.swift" = "print(1)"
     "Main.kt" = "fun main() { println(1) }"
     "main.dart" = "void main() { print(1); }"
     "main.lua" = "print(1)"
     "main.r" = "print(1)"
-    "main.pl" = "print '" + $name + "\n';"
+    "main.pl" = "print 1;"
     "main.asm" = "; Assembly source entry point for " + $name
-    ($name + ".ino") = "void setup() {}" + $nl + "void loop() {}"
     "index.html" = "<!doctype html><html><head><link rel='stylesheet' href='style.css'></head><body><h1>" + $name + "</h1></body></html>"
     "style.css" = "body { font-family: sans-serif; }"
     "schema.sql" = "-- SQL schema for " + $name
 }
+$sourceTemplates[$name + ".ino"] = "void setup() {}" + $nl + "void loop() {}"
 foreach ($entry in $sourceTemplates.GetEnumerator()) {
     Set-Content -LiteralPath (Join-Path $src $entry.Key) -Value $entry.Value -Encoding UTF8
 }
