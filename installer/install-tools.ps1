@@ -113,6 +113,13 @@ $report.Add("Selected tools folder: $toolRoot")
 $report.Add("")
 $owned = @()
 $installedIds = @{}
+$commandMap = @{
+    "Python"="python"; "C"="cl"; "C++"="cl"; "Arduino CLI"="arduino-cli"
+    "Node.js"="node"; "Git"="git"; "CMake"="cmake"; "PlatformIO"="pio"
+    "Go"="go"; "Java"="java"; "Rust"="rustc"; "Perl"="perl"; "Ruby"="ruby"
+    "PHP"="php"; "Dart"="dart"; "R"="R"; "Ninja"="ninja"; "LLVM / Clang"="clang"
+    "GDB debugger"="gdb"; "C#"="dotnet"; ".NET SDK"="dotnet"
+}
 $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
 foreach ($name in $selectedNames) {
     $tool = $manifest.tools | Where-Object { $_.name -eq $name } | Select-Object -First 1
@@ -132,7 +139,7 @@ foreach ($name in $selectedNames) {
                         $installedIds[$tool.packageId] = "existing"
                     } else {
                         Write-Host ("Installing " + $tool.packageId + " with Windows Package Manager...")
-                        if ($tool.name -in @("C++","Visual Studio Build Tools")) {
+                        if ($tool.packageId -eq "Microsoft.VisualStudio.2022.BuildTools") {
                             & winget.exe install --id $tool.packageId --exact --source winget --override "--wait --quiet --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended" --accept-source-agreements --accept-package-agreements
                         } else {
                             & winget.exe install --id $tool.packageId --exact --source winget --accept-source-agreements --accept-package-agreements
@@ -149,6 +156,11 @@ foreach ($name in $selectedNames) {
                 } else {
                     $status = "INSTALLED / PACKAGE MANAGER"
                     $location = "Managed by winget; executable location is resolved through PATH or the package's vendor default."
+                    $commandName = $commandMap[$tool.name]
+                    if ($commandName) {
+                        $detectedCommand = Get-Command $commandName -ErrorAction SilentlyContinue | Select-Object -First 1
+                        if ($detectedCommand) { $location = $detectedCommand.Source }
+                    }
                 }
             }
             "npm" {
