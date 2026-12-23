@@ -13,90 +13,90 @@ if (Test-Path $regPath) {
     if ($saved) { $toolRoot = $saved }
 }
 
-$form = New-Object Windows.Forms.Form
+$form = New-Object System.Windows.Forms.Form
 $form.Text = "BTVG:Core - Install Tools"
 $form.StartPosition = "CenterScreen"
-$form.Size = New-Object Drawing.Size(760,690)
-$form.MinimumSize = New-Object Drawing.Size(760,690)
-$form.BackColor = [Drawing.Color]::FromArgb(8,22,45)
-$form.ForeColor = [Drawing.Color]::White
-$form.Font = New-Object Drawing.Font("Segoe UI",10)
+$form.Size = New-Object System.Drawing.Size(760,690)
+$form.MinimumSize = New-Object System.Drawing.Size(760,690)
+$form.BackColor = [System.Drawing.Color]::FromArgb(8,22,45)
+$form.ForeColor = [System.Drawing.Color]::White
+$form.Font = New-Object System.Drawing.Font("Segoe UI",10)
 
-$title = New-Object Windows.Forms.Label
+$title = New-Object System.Windows.Forms.Label
 $title.Text = "Install Tools"
-$title.Font = New-Object Drawing.Font("Segoe UI",22,[Drawing.FontStyle]::Bold)
-$title.ForeColor = [Drawing.Color]::FromArgb(88,220,247)
-$title.Location = New-Object Drawing.Point(24,18)
-$title.Size = New-Object Drawing.Size(680,42)
+$title.Font = New-Object System.Drawing.Font("Segoe UI",22,[System.Drawing.FontStyle]::Bold)
+$title.ForeColor = [System.Drawing.Color]::FromArgb(88,220,247)
+$title.Location = New-Object System.Drawing.Point(24,18)
+$title.Size = New-Object System.Drawing.Size(680,42)
 $form.Controls.Add($title)
 
-$subtitle = New-Object Windows.Forms.Label
+$subtitle = New-Object System.Windows.Forms.Label
 $subtitle.Text = "Select the development tools to install. Checked tools are installed; unchecked tools are skipped."
-$subtitle.Location = New-Object Drawing.Point(27,66)
-$subtitle.Size = New-Object Drawing.Size(690,38)
+$subtitle.Location = New-Object System.Drawing.Point(27,66)
+$subtitle.Size = New-Object System.Drawing.Size(690,38)
 $form.Controls.Add($subtitle)
 
-$list = New-Object Windows.Forms.CheckedListBox
-$list.Location = New-Object Drawing.Point(27,112)
-$list.Size = New-Object Drawing.Size(690,390)
-$list.BackColor = [Drawing.Color]::FromArgb(14,35,66)
-$list.ForeColor = [Drawing.Color]::White
+$list = New-Object System.Windows.Forms.CheckedListBox
+$list.Location = New-Object System.Drawing.Point(27,112)
+$list.Size = New-Object System.Drawing.Size(690,390)
+$list.BackColor = [System.Drawing.Color]::FromArgb(14,35,66)
+$list.ForeColor = [System.Drawing.Color]::White
 $list.BorderStyle = "FixedSingle"
 $list.CheckOnClick = $true
 $list.IntegralHeight = $false
 foreach ($tool in $manifest.tools) { [void]$list.Items.Add($tool.name, [bool]$tool.defaultSelected) }
 $form.Controls.Add($list)
 
-$pathLabel = New-Object Windows.Forms.Label
+$pathLabel = New-Object System.Windows.Forms.Label
 $pathLabel.Text = "Development tools folder (package installers may use vendor defaults)"
-$pathLabel.Location = New-Object Drawing.Point(27,516)
-$pathLabel.Size = New-Object Drawing.Size(680,22)
+$pathLabel.Location = New-Object System.Drawing.Point(27,516)
+$pathLabel.Size = New-Object System.Drawing.Size(680,22)
 $form.Controls.Add($pathLabel)
 
-$pathBox = New-Object Windows.Forms.TextBox
-$pathBox.Location = New-Object Drawing.Point(27,542)
-$pathBox.Size = New-Object Drawing.Size(560,27)
+$pathBox = New-Object System.Windows.Forms.TextBox
+$pathBox.Location = New-Object System.Drawing.Point(27,542)
+$pathBox.Size = New-Object System.Drawing.Size(560,27)
 $pathBox.Text = $toolRoot
 $form.Controls.Add($pathBox)
 
-$browse = New-Object Windows.Forms.Button
+$browse = New-Object System.Windows.Forms.Button
 $browse.Text = "Browse..."
-$browse.Location = New-Object Drawing.Point(597,540)
-$browse.Size = New-Object Drawing.Size(120,30)
+$browse.Location = New-Object System.Drawing.Point(597,540)
+$browse.Size = New-Object System.Drawing.Size(120,30)
 $browse.Add_Click({
-    $dialog = New-Object Windows.Forms.FolderBrowserDialog
+    $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
     $dialog.Description = "Choose the BTVG:Core development tools folder"
     $dialog.SelectedPath = $pathBox.Text
     $dialog.ShowNewFolderButton = $true
-    if ($dialog.ShowDialog() -eq [Windows.Forms.DialogResult]::OK) { $pathBox.Text = $dialog.SelectedPath }
+    if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $pathBox.Text = $dialog.SelectedPath }
 })
 $form.Controls.Add($browse)
 
-$selectAll = New-Object Windows.Forms.Button
+$selectAll = New-Object System.Windows.Forms.Button
 $selectAll.Text = "Select All"
-$selectAll.Location = New-Object Drawing.Point(27,610)
-$selectAll.Size = New-Object Drawing.Size(100,30)
+$selectAll.Location = New-Object System.Drawing.Point(27,610)
+$selectAll.Size = New-Object System.Drawing.Size(100,30)
 $selectAll.Add_Click({ for ($i=0; $i -lt $list.Items.Count; $i++) { $list.SetItemChecked($i,$true) } })
 $form.Controls.Add($selectAll)
 
-$clear = New-Object Windows.Forms.Button
+$clear = New-Object System.Windows.Forms.Button
 $clear.Text = "Clear All"
-$clear.Location = New-Object Drawing.Point(135,610)
-$clear.Size = New-Object Drawing.Size(100,30)
+$clear.Location = New-Object System.Drawing.Point(135,610)
+$clear.Size = New-Object System.Drawing.Size(100,30)
 $clear.Add_Click({ for ($i=0; $i -lt $list.Items.Count; $i++) { $list.SetItemChecked($i,$false) } })
 $form.Controls.Add($clear)
 
-$install = New-Object Windows.Forms.Button
+$install = New-Object System.Windows.Forms.Button
 $install.Text = "Install Selected"
-$install.Location = New-Object Drawing.Point(572,610)
-$install.Size = New-Object Drawing.Size(145,30)
-$install.BackColor = [Drawing.Color]::FromArgb(75,205,235)
-$install.ForeColor = [Drawing.Color]::FromArgb(5,20,40)
-$install.DialogResult = [Windows.Forms.DialogResult]::OK
+$install.Location = New-Object System.Drawing.Point(572,610)
+$install.Size = New-Object System.Drawing.Size(145,30)
+$install.BackColor = [System.Drawing.Color]::FromArgb(75,205,235)
+$install.ForeColor = [System.Drawing.Color]::FromArgb(5,20,40)
+$install.DialogResult = [System.Windows.Forms.DialogResult]::OK
 $form.AcceptButton = $install
 $form.Controls.Add($install)
 
-if ($form.ShowDialog() -ne [Windows.Forms.DialogResult]::OK) { Write-Host "Install Tools cancelled."; exit 1 }
+if ($form.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { Write-Host "Install Tools cancelled."; exit 1 }
 $selectedNames = @()
 for ($i=0; $i -lt $list.Items.Count; $i++) { if ($list.GetItemChecked($i)) { $selectedNames += [string]$list.Items[$i] } }
 if (-not $selectedNames) { Write-Host "No tools selected. Nothing was installed."; exit 0 }
