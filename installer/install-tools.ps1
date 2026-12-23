@@ -1,0 +1,184 @@
+[CmdletBinding()]
+param()
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$manifest = Get-Content -LiteralPath (Join-Path $root "tools.json") -Raw | ConvertFrom-Json
+$regPath = "HKCU:\Software\BTVG95\BTVG-Core"
+$toolRoot = Join-Path $env:ProgramFiles "BTVG95\Tools"
+if (Test-Path $regPath) {
+    $saved = (Get-ItemProperty $regPath -Name ToolsLocation -ErrorAction SilentlyContinue).ToolsLocation
+    if ($saved) { $toolRoot = $saved }
+}
+
+$form = New-Object Windows.Forms.Form
+$form.Text = "BTVG:Core - Install Tools"
+$form.StartPosition = "CenterScreen"
+$form.Size = New-Object Drawing.Size(760,690)
+$form.MinimumSize = New-Object Drawing.Size(760,690)
+$form.BackColor = [Drawing.Color]::FromArgb(8,22,45)
+$form.ForeColor = [Drawing.Color]::White
+$form.Font = New-Object Drawing.Font("Segoe UI",10)
+
+$title = New-Object Windows.Forms.Label
+$title.Text = "Install Tools"
+$title.Font = New-Object Drawing.Font("Segoe UI",22,[Drawing.FontStyle]::Bold)
+$title.ForeColor = [Drawing.Color]::FromArgb(88,220,247)
+$title.Location = New-Object Drawing.Point(24,18)
+$title.Size = New-Object Drawing.Size(680,42)
+$form.Controls.Add($title)
+
+$subtitle = New-Object Windows.Forms.Label
+$subtitle.Text = "Select the development tools to install. Checked tools are installed; unchecked tools are skipped."
+$subtitle.Location = New-Object Drawing.Point(27,66)
+$subtitle.Size = New-Object Drawing.Size(690,38)
+$form.Controls.Add($subtitle)
+
+$list = New-Object Windows.Forms.CheckedListBox
+$list.Location = New-Object Drawing.Point(27,112)
+$list.Size = New-Object Drawing.Size(690,390)
+$list.BackColor = [Drawing.Color]::FromArgb(14,35,66)
+$list.ForeColor = [Drawing.Color]::White
+$list.BorderStyle = "FixedSingle"
+$list.CheckOnClick = $true
+$list.IntegralHeight = $false
+foreach ($tool in $manifest.tools) { [void]$list.Items.Add($tool.name, [bool]$tool.defaultSelected) }
+$form.Controls.Add($list)
+
+$pathLabel = New-Object Windows.Forms.Label
+$pathLabel.Text = "Development tools folder (package installers may use vendor defaults)"
+$pathLabel.Location = New-Object Drawing.Point(27,516)
+$pathLabel.Size = New-Object Drawing.Size(680,22)
+$form.Controls.Add($pathLabel)
+
+$pathBox = New-Object Windows.Forms.TextBox
+$pathBox.Location = New-Object Drawing.Point(27,542)
+$pathBox.Size = New-Object Drawing.Size(560,27)
+$pathBox.Text = $toolRoot
+$form.Controls.Add($pathBox)
+
+$browse = New-Object Windows.Forms.Button
+$browse.Text = "Browse..."
+$browse.Location = New-Object Drawing.Point(597,540)
+$browse.Size = New-Object Drawing.Size(120,30)
+$browse.Add_Click({
+    $dialog = New-Object Windows.Forms.FolderBrowserDialog
+    $dialog.Description = "Choose the BTVG:Core development tools folder"
+    $dialog.SelectedPath = $pathBox.Text
+    $dialog.ShowNewFolderButton = $true
+    if ($dialog.ShowDialog() -eq [Windows.Forms.DialogResult]::OK) { $pathBox.Text = $dialog.SelectedPath }
+})
+$form.Controls.Add($browse)
+
+$selectAll = New-Object Windows.Forms.Button
+$selectAll.Text = "Select All"
+$selectAll.Location = New-Object Drawing.Point(27,610)
+$selectAll.Size = New-Object Drawing.Size(100,30)
+$selectAll.Add_Click({ for ($i=0; $i -lt $list.Items.Count; $i++) { $list.SetItemChecked($i,$true) } })
+$form.Controls.Add($selectAll)
+
+$clear = New-Object Windows.Forms.Button
+$clear.Text = "Clear All"
+$clear.Location = New-Object Drawing.Point(135,610)
+$clear.Size = New-Object Drawing.Size(100,30)
+$clear.Add_Click({ for ($i=0; $i -lt $list.Items.Count; $i++) { $list.SetItemChecked($i,$false) } })
+$form.Controls.Add($clear)
+
+$install = New-Object Windows.Forms.Button
+$install.Text = "Install Selected"
+$install.Location = New-Object Drawing.Point(572,610)
+$install.Size = New-Object Drawing.Size(145,30)
+$install.BackColor = [Drawing.Color]::FromArgb(75,205,235)
+$install.ForeColor = [Drawing.Color]::FromArgb(5,20,40)
+$install.DialogResult = [Windows.Forms.DialogResult]::OK
+$form.AcceptButton = $install
+$form.Controls.Add($install)
+
+if ($form.ShowDialog() -ne [Windows.Forms.DialogResult]::OK) { Write-Host "Install Tools cancelled."; exit 1 }
+$selectedNames = @()
+for ($i=0; $i -lt $list.Items.Count; $i++) { if ($list.GetItemChecked($i)) { $selectedNames += [string]$list.Items[$i] } }
+if (-not $selectedNames) { Write-Host "No tools selected. Nothing was installed."; exit 0 }
+
+$toolRoot = $pathBox.Text.Trim()
+if ([string]::IsNullOrWhiteSpace($toolRoot)) { throw "Choose a tools installation directory." }
+New-Item -ItemType Directory -Path $toolRoot -Force | Out-Null
+New-Item -Path $regPath -Force | Out-Null
+Set-ItemProperty -Path $regPath -Name ToolsLocation -Value $toolRoot
+
+$report = New-Object System.Collections.Generic.List[string]
+$report.Add("BTVG:Core v$($manifest.version) - Install Tools report")
+$report.Add("Selected tools folder: $toolRoot")
+$report.Add("")
+$owned = @()
+$installedIds = @{}
+$winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+foreach ($name in $selectedNames) {
+    $tool = $manifest.tools | Where-Object { $_.name -eq $name } | Select-Object -First 1
+    Write-Host ""
+    Write-Host ("==== " + $tool.name + " ====") -ForegroundColor Cyan
+    $status = "NOT INSTALLED"
+    $location = "Not installed"
+    try {
+        switch ($tool.manager) {
+            "winget" {
+                if (-not $winget) { throw "winget is unavailable. Install or update Windows App Installer, then retry." }
+                if (-not $installedIds.ContainsKey($tool.packageId)) {
+                    Write-Host ("Installing " + $tool.packageId + " with Windows Package Manager...")
+                    & winget.exe install --id $tool.packageId --exact --source winget --accept-source-agreements --accept-package-agreements
+                    if ($LASTEXITCODE -ne 0) { throw ("winget returned exit code " + $LASTEXITCODE) }
+                    $installedIds[$tool.packageId] = $true
+                    $owned += [pscustomobject]@{ name=$tool.name; manager="winget"; packageId=$tool.packageId }
+                }
+                $status = "INSTALLED / PACKAGE MANAGER"
+                $location = "Managed by winget; executable location is resolved through PATH or the package's vendor default."
+            }
+            "npm" {
+                if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw "Node.js/npm is required. Select Node.js and run this wizard again." }
+                Write-Host ("Installing npm package " + $tool.packageId + "...")
+                & npm install --global $tool.packageId
+                if ($LASTEXITCODE -ne 0) { throw ("npm returned exit code " + $LASTEXITCODE) }
+                $status = "INSTALLED"
+                $location = (& npm root --global 2>$null | Select-Object -First 1)
+                $owned += [pscustomobject]@{ name=$tool.name; manager="npm"; packageId=$tool.packageId }
+            }
+            "pip" {
+                if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw "Python is required. Select Python and run this wizard again." }
+                foreach ($pkg in ($tool.packageId -split " ")) {
+                    Write-Host ("Installing Python package " + $pkg + "...")
+                    & python -m pip install --upgrade $pkg
+                    if ($LASTEXITCODE -ne 0) { throw ("pip failed for " + $pkg) }
+                    $owned += [pscustomobject]@{ name=$tool.name; manager="pip"; packageId=$pkg }
+                }
+                $status = "INSTALLED"
+                $location = (& python -m site --user-site | Select-Object -First 1)
+            }
+            "bundled" {
+                if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw "Node.js was not detected; npm and JavaScript runtime are bundled with Node.js." }
+                $status = "AVAILABLE"
+                $location = (Get-Command node).Source
+            }
+            ".NET" {
+                if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw ".NET SDK is not installed. Select .NET SDK and run the wizard again." }
+                $status = "AVAILABLE"
+                $location = (Get-Command dotnet).Source
+            }
+            default { throw "No verified unattended installer adapter is configured for this tool yet. No files were changed for it." }
+        }
+    } catch {
+        Write-Host ("FAILED / NEEDS SETUP: " + $_.Exception.Message) -ForegroundColor Yellow
+        $status = "FAILED / NEEDS SETUP"
+        $location = $_.Exception.Message
+    }
+    $report.Add(("{0} : {1}" -f $tool.name,$status))
+    $report.Add(("  Location/details: {0}" -f $location))
+}
+$inventory = Join-Path $env:ProgramData "BTVG95\BTVG-Core\managed-tools.json"
+New-Item -ItemType Directory -Path (Split-Path $inventory -Parent) -Force | Out-Null
+$owned | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $inventory -Encoding UTF8
+$reportPath = Join-Path $env:TEMP "BTVG-Core-install-report.txt"
+$report | Set-Content -LiteralPath $reportPath -Encoding UTF8
+Write-Host ""
+Write-Host "Installation session finished. Opening Command Prompt with the location report..." -ForegroundColor Green
+Start-Process -FilePath "cmd.exe" -ArgumentList @("/k",("type """ + $reportPath + """"))
