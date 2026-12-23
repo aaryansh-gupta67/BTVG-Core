@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="BTVG:Core" Language="1033" Version="1.0.011"
+           Manufacturer="BTVG95" UpgradeCode="D17A6B42-9D8D-4B58-8B31-9A2F6E0C0111">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of BTVG:Core is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_InstallDir" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="BTVG95" Name="BTVG95">
+          <Directory Id="INSTALLFOLDER" Name="BTVG-Core" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="BTVGProgramMenu" Name="BTVG95" />
+      </Directory>
+    </Directory>
+    <Feature Id="MainFeature" Title="BTVG:Core" Level="1">
+      <ComponentGroupRef Id="PayloadComponents" />
+    </Feature>
+    <Property Id="ARPPRODUCTICON" Value="BTVGCoreIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/aaryansh-gupta67/BTVG-Core" />
+  </Product>
+</Wix>
