@@ -71,19 +71,21 @@ if (Test-Path $regPath) {
 $inventoryPath = Join-Path $env:ProgramData "BTVG95\BTVG-Core\managed-tools.json"
 if (Test-Path $inventoryPath) {
     $owned = @(Get-Content $inventoryPath -Raw | ConvertFrom-Json)
-    foreach ($item in $owned) {
-        Write-Host ("Removing BTVG-managed " + $item.name + "...")
-        switch ($item.manager) {
-            "winget" {
-                if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
-                    & winget.exe uninstall --id $item.packageId --exact --source winget
-                } else { Write-Warning ("winget unavailable; could not remove " + $item.packageId) }
-            }
-            "npm" {
-                if (Get-Command npm -ErrorAction SilentlyContinue) { & npm uninstall --global $item.packageId }
-            }
-            "pip" {
-                if (Get-Command python -ErrorAction SilentlyContinue) { & python -m pip uninstall -y $item.packageId }
+    foreach ($manager in @("npm","pip","winget")) {
+        foreach ($item in ($owned | Where-Object { $_.manager -eq $manager })) {
+            Write-Host ("Removing BTVG-managed " + $item.name + "...")
+            switch ($item.manager) {
+                "winget" {
+                    if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
+                        & winget.exe uninstall --id $item.packageId --exact --source winget
+                    } else { Write-Warning ("winget unavailable; could not remove " + $item.packageId) }
+                }
+                "npm" {
+                    if (Get-Command npm -ErrorAction SilentlyContinue) { & npm uninstall --global $item.packageId }
+                }
+                "pip" {
+                    if (Get-Command python -ErrorAction SilentlyContinue) { & python -m pip uninstall -y $item.packageId }
+                }
             }
         }
     }
