@@ -117,15 +117,32 @@ if ($cliPath) {
 }
 if (Test-Path $inventoryPath) { Remove-Item -LiteralPath $inventoryPath -Force }
 if ($installPath -and (Test-Path $installPath)) {
-    $resolved = (Resolve-Path $installPath).Path
-    $allowed = [IO.Path]::GetFullPath($resolved).TrimEnd('\')
-    $leaf = Split-Path $allowed -Leaf
-    $cliMarker = Join-Path $allowed "CLI\bc.ps1"
-    if ($leaf -eq "BTVG-Core" -and (Test-Path $cliMarker)) {
-        $cleanup = "timeout /t 2 /nobreak >nul & rmdir /s /q """ + $allowed + """"
-        Start-Process -FilePath "cmd.exe" -ArgumentList @("/c",$cleanup) -WindowStyle Hidden
+    $markerPath = Join-Path $installPath "BTVG-Core.install.json"
+    $isBtvGInstall = $false
+    if (Test-Path $markerPath) {
+        try {
+            $marker = Get-Content -LiteralPath $markerPath -Raw | ConvertFrom-Json
+            $isBtvGInstall = ($marker.product -eq "BTVG:Core" -and $marker.publisher -eq "BTVG95")
+        } catch { $isBtvGInstall = $false }
+    }
+    if ($isBtvGInstall) {
+        $cleanupScript = Join-Path $env:TEMP "BTVG-Core-cleanup.cmd"
+        $lines = @(
+            "@echo off"
+            "timeout /t 2 /nobreak >nul"
+            ('if exist "' + (Join-Path $installPath "CLI") + '" rmdir /s /q "' + (Join-Path $installPath "CLI") + '"')
+            ('if exist "' + (Join-Path $installPath "installer") + '" rmdir /s /q "' + (Join-Path $installPath "installer") + '"')
+            ('if exist "' + (Join-Path $installPath "assets") + '" rmdir /s /q "' + (Join-Path $installPath "assets") + '"')
+            ('if exist "' + (Join-Path $installPath "docs") + '" rmdir /s /q "' + (Join-Path $installPath "docs") + '"')
+            ('if exist "' + (Join-Path $installPath "BTVG-Core.exe") + '" del /q "' + (Join-Path $installPath "BTVG-Core.exe") + '"')
+            ('if exist "' + $markerPath + '" del /q "' + $markerPath + '"')
+            ('rmdir "' + $installPath + '" 2>nul')
+            'del "%~f0"'
+        )
+        $lines | Set-Content -LiteralPath $cleanupScript -Encoding ASCII
+        Start-Process -FilePath "cmd.exe" -ArgumentList @("/c",('"' + $cleanupScript + '"')) -WindowStyle Hidden
     } else {
-        Write-Warning "The registered folder does not contain the BTVG:Core CLI marker. Its contents were left in place for safety: $allowed"
+        Write-Warning "The BTVG:Core install marker is missing or invalid. Application files were left in place for safety: $installPath"
     }
 }
 Write-Host "BTVG:Core removal routine completed. Independently installed tools and personal files were preserved." -ForegroundColor Green
