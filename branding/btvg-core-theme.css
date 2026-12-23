@@ -1,0 +1,41 @@
+/* BTVG:Core v1.0.011 — shared visual theme
+   Typography: Inter. Keep a local Inter font bundle for offline builds;
+   the system fallback remains usable when the font is unavailable. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  color-scheme: dark;
+  --btvg-bg: #07152f;
+  --btvg-panel: #0d2143;
+  --btvg-panel-soft: #102b55;
+  --btvg-blue: #176bdb;
+  --btvg-cyan: #36d8f5;
+  --btvg-text: #f4f8ff;
+  --btvg-muted: #a9bbd4;
+  --btvg-border: rgba(92, 177, 255, .24);
+  --btvg-font: "Inter", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; font-family: var(--btvg-font); }
+body {
+  color: var(--btvg-text);
+  background: radial-gradient(ellipse at 50% 0%, #174b91 0%, var(--btvg-bg) 66%);
+  -webkit-font-smoothing: antialiased;
+}
+.btvg-window {
+  min-height: 100vh;
+  background: linear-gradient(145deg, rgba(18,75,145,.72), rgba(5,17,39,.98));
+}
+.btvg-card {
+  background: linear-gradient(145deg, var(--btvg-panel-soft), var(--btvg-panel));
+  border: 1px solid var(--btvg-border);
+  border-radius: 16px;
+  box-shadow: 0 16px 44px rgba(0,0,0,.22);
+}
+.btvg-button {
+  font: 600 14px var(--btvg-font);
+  color: #06172c;
+  background: linear-gradient(100deg, #52e4fa, #55a9ff);
+  border: 0; border-radius: 9px; padding: 11px 20px; cursor: pointer;
+}
+:focus-visible { outline: 3px solid var(--btvg-cyan); outline-offset: 3px; }
