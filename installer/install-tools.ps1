@@ -36,15 +36,32 @@ $subtitle.Location = New-Object System.Drawing.Point(27,66)
 $subtitle.Size = New-Object System.Drawing.Size(690,38)
 $form.Controls.Add($subtitle)
 
-$list = New-Object System.Windows.Forms.CheckedListBox
+$list = New-Object System.Windows.Forms.ListView
 $list.Location = New-Object System.Drawing.Point(27,112)
 $list.Size = New-Object System.Drawing.Size(690,390)
 $list.BackColor = [System.Drawing.Color]::FromArgb(14,35,66)
 $list.ForeColor = [System.Drawing.Color]::White
 $list.BorderStyle = "FixedSingle"
-$list.CheckOnClick = $true
-$list.IntegralHeight = $false
-foreach ($tool in $manifest.tools) { [void]$list.Items.Add($tool.name, [bool]$tool.defaultSelected) }
+$list.View = [System.Windows.Forms.View]::Details
+$list.CheckBoxes = $true
+$list.FullRowSelect = $true
+$list.HideSelection = $false
+$list.HeaderStyle = [System.Windows.Forms.ColumnHeaderStyle]::None
+[void]$list.Columns.Add("Tool",650)
+$groupObjects = @{}
+$categories = @("Programming Languages","Embedded Development","Web Development","Build Systems & Developer Tools")
+foreach ($category in $categories) {
+    $group = New-Object System.Windows.Forms.ListViewGroup
+    $group.Header = $category
+    [void]$list.Groups.Add($group)
+    $groupObjects[$category] = $group
+}
+foreach ($tool in $manifest.tools) {
+    $item = New-Object System.Windows.Forms.ListViewItem($tool.name)
+    $item.Checked = [bool]$tool.defaultSelected
+    $item.Group = $groupObjects[$tool.category]
+    [void]$list.Items.Add($item)
+}
 $form.Controls.Add($list)
 
 $pathLabel = New-Object System.Windows.Forms.Label
@@ -76,14 +93,14 @@ $selectAll = New-Object System.Windows.Forms.Button
 $selectAll.Text = "Select All"
 $selectAll.Location = New-Object System.Drawing.Point(27,610)
 $selectAll.Size = New-Object System.Drawing.Size(100,30)
-$selectAll.Add_Click({ for ($i=0; $i -lt $list.Items.Count; $i++) { $list.SetItemChecked($i,$true) } })
+$selectAll.Add_Click({ foreach ($item in $list.Items) { $item.Checked = $true } })
 $form.Controls.Add($selectAll)
 
 $clear = New-Object System.Windows.Forms.Button
 $clear.Text = "Clear All"
 $clear.Location = New-Object System.Drawing.Point(135,610)
 $clear.Size = New-Object System.Drawing.Size(100,30)
-$clear.Add_Click({ for ($i=0; $i -lt $list.Items.Count; $i++) { $list.SetItemChecked($i,$false) } })
+$clear.Add_Click({ foreach ($item in $list.Items) { $item.Checked = $false } })
 $form.Controls.Add($clear)
 
 $install = New-Object System.Windows.Forms.Button
@@ -98,7 +115,7 @@ $form.Controls.Add($install)
 
 if ($form.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { Write-Host "Install Tools cancelled."; exit 1 }
 $selectedNames = @()
-for ($i=0; $i -lt $list.Items.Count; $i++) { if ($list.GetItemChecked($i)) { $selectedNames += [string]$list.Items[$i] } }
+foreach ($item in $list.Items) { if ($item.Checked) { $selectedNames += [string]$item.Text } }
 if (-not $selectedNames) { Write-Host "No tools selected. Nothing was installed."; exit 0 }
 
 $toolRoot = $pathBox.Text.Trim()
