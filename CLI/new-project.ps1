@@ -49,7 +49,7 @@ foreach ($entry in $sourceTemplates.GetEnumerator()) {
 $cdsText = "// BTVG:Core complete sketch: " + $name + $nl + "// Add selected language source files under src/." + $nl
 Set-Content -LiteralPath (Join-Path $project ($name + ".cds")) -Value $cdsText -Encoding UTF8
 $fwText = "# BTVG:Core firmware project" + $nl + "# Project: " + $name + $nl + "# Sources: ../src/" + $nl + "# Compiled output: " + $name + ".sdcs" + $nl + "# Select a compatible board and toolchain before building." + $nl
-Set-Content -LiteralPath (Join-Path (Join-Path $project "firmware") ($name + ".fwcds")) -Value $fwText -Encoding UTF8
+Set-Content -LiteralPath (Join-Path (Join-Path $project "firmware") "firmware.fwcds") -Value $fwText -Encoding UTF8
 Set-Content -LiteralPath (Join-Path (Join-Path $project "firmware") "README.md") -Value "The compiled .sdcs binary is generated here after a successful target-specific build. It is not created as an empty placeholder." -Encoding UTF8
 Set-Content -LiteralPath (Join-Path $project "README.md") -Value ("# " + $name + $nl + $nl + "BTVG:Core project. Main descriptor: " + $name + ".cds. Firmware project: firmware/" + $name + ".fwcds.") -Encoding UTF8
 $projectRegistry = "HKCU:\Software\BTVG95\BTVG-Core\Projects"
