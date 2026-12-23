@@ -11,7 +11,7 @@ BTVG:Core is the BTVG95 development workspace. This branch adds the Windows comm
 - Existing cross-platform C++ launcher and branded dashboard are preserved.
 - Windows CLI launchers: `CLI/bc.cmd` and `CLI/bc.ps1`.
 - `bc` displays the command list; `bc --version`, `bc list`, `bc doctor`, `bc create`, `bc run`, `bc config`, `bc update`, `bc uninstall`.
-- Exact requested command `bc rq install-tools` opens a Windows checkbox wizard with the 39 requested tool entries selected by default.
+- Exact requested command `bc rq install-tools` opens a Windows checkbox wizard with the 40 requested tool entries selected by default.
 - PowerShell performs supported package installations and opens CMD with a status/location report.
 - Setup script provides a native Windows folder picker, remembers the current install directory, and adds the CLI directory to the current user's PATH.
 - Uninstaller has two locked checked options (remove BTVG:Core and remove tools tracked as installed by BTVG:Core) and one optional unchecked option (remove user projects and personal data).
@@ -19,7 +19,7 @@ BTVG:Core is the BTVG95 development workspace. This branch adds the Windows comm
 
 ## Important implementation limits
 
-This is an initial Windows implementation, not a finished installer release. The manifest contains all 39 requested tool choices, but entries marked manual do not yet have an automated installer adapter. Package IDs and unattended installation options still require clean-machine validation. The selected tools folder is saved as a preference; vendor package managers may install into their own default locations. The `.sdcs` binary is not fabricated: a real board-specific build adapter and a defined binary container format are required before it is generated.
+This is an initial Windows implementation, not a finished installer release. The manifest contains all 40 requested tool choices, but entries marked manual do not yet have an automated installer adapter. Package IDs and unattended installation options still require clean-machine validation. The selected tools folder is saved as a preference; vendor package managers may install into their own default locations. The `.sdcs` binary is not fabricated: a real board-specific build adapter and a defined binary container format are required before it is generated.
 
 The CLI's build, update, and device operations are guarded until their compiler, signed update feed, and device adapters exist. The uninstaller only removes tools recorded as newly installed by BTVG:Core; pre-existing tools are left alone.
 
