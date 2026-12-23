@@ -20,7 +20,6 @@
     <Feature Id="MainFeature" Title="BTVG:Core" Level="1">
       <ComponentGroupRef Id="PayloadComponents" />
     </Feature>
-    <Property Id="ARPPRODUCTICON" Value="BTVGCoreIcon" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/aaryansh-gupta67/BTVG-Core" />
   </Product>
 </Wix>
