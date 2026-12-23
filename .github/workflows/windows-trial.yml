@@ -1,0 +1,33 @@
+name: BTVG:Core Windows Trial
+
+on:
+  push:
+    branches: [ main, "trial/**" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build Windows EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload trial executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: BTVG-Core-Windows-Trial
+          path: build/Release/BTVG-Core.exe
+          if-no-files-found: error
+          retention-days: 14
