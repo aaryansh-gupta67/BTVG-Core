@@ -6,8 +6,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(BTVG-Core app/main.cpp)
+
 if(WIN32)
-  set_target_properties(BTVG-Core PROPERTIES WIN32_EXECUTABLE TRUE)
+  set_target_properties(BTVG-Core PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+  )
   target_compile_definitions(BTVG-Core PRIVATE UNICODE _UNICODE)
   target_link_libraries(BTVG-Core PRIVATE shell32)
 endif()
@@ -18,6 +22,19 @@ else()
   target_compile_options(BTVG-Core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-file(COPY ${CMAKE_SOURCE_DIR}/assets DESTINATION ${CMAKE_BINARY_DIR})
-install(TARGETS BTVG-Core RUNTIME DESTINATION .)
+if(WIN32)
+  install(TARGETS BTVG-Core
+    RUNTIME_DEPENDENCY_SET BTVG_Core_Runtime
+    RUNTIME DESTINATION .
+  )
+  install(RUNTIME_DEPENDENCY_SET BTVG_Core_Runtime
+    PRE_EXCLUDE_REGEXES "api-ms-win-.*" "ext-ms-win-.*"
+    POST_EXCLUDE_REGEXES
+      ".*[Ww]indows[/\\\\][Ss]ystem32[/\\\\].*"
+      ".*[Ww]indows[/\\\\][Ss]ysWOW64[/\\\\].*"
+  )
+else()
+  install(TARGETS BTVG-Core RUNTIME DESTINATION .)
+endif()
+
 install(DIRECTORY assets DESTINATION .)
