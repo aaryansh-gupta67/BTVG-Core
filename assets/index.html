@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07152f">
+  <title>BTVG:Core</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">B</div><div><strong>BTVG:Core</strong><small>by BTVG95</small></div></div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav active" data-view="home">⌂ <span>Overview</span></button>
+      <button class="nav" data-view="modules">▦ <span>All modules</span></button>
+      <button class="nav" data-view="setup">⚙ <span>Setup preferences</span></button>
+      <div class="sidebar-bottom"><span class="dot"></span> Core shell ready <small>Version 1.0.011</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">BTVG95 DEVELOPMENT PLATFORM</span><h1 id="page-title">Your workspace</h1></div><span class="version">VERSION 1.0.011</span></header>
+      <section id="home-view" class="view">
+        <div class="hero"><div class="hero-copy"><span class="pill">WELCOME TO BTVG:CORE</span><h2>Build what’s<br><em>next.</em></h2><p>A single starting point for your development tools, projects and devices.</p><button class="primary" id="open-modules">Explore modules <b>→</b></button></div><div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="core-symbol">B<span>:</span>C</div><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div></div></div>
+        <div class="section-heading"><div><span class="eyebrow">GET STARTED</span><h2>Workspace modules</h2></div><button class="text-button" id="see-all">View all 28 →</button></div>
+        <div class="module-grid compact" id="featured-grid"></div>
+        <div class="notice"><span class="notice-icon">i</span><div><strong>Foundation release</strong><p>This version provides the dashboard, module directory and setup-preferences wizard. Individual IDEs, compilers, device drivers and cloud integrations are not bundled yet.</p></div></div>
+      </section>
+      <section id="modules-view" class="view hidden">
+        <div class="section-heading"><div><span class="eyebrow">28 WORKSPACE AREAS</span><h2>All modules</h2><p class="muted">Browse the planned tools in the BTVG:Core workspace.</p></div></div>
+        <div class="module-grid" id="all-grid"></div>
+      </section>
+      <section id="setup-view" class="view hidden">
+        <div class="wizard-card">
+          <div class="wizard-top"><span class="eyebrow">SETUP ASSISTANT</span><span class="step-label" id="step-label">STEP 1 OF 3</span></div>
+          <div class="progress"><span id="progress-fill"></span></div>
+          <div id="wizard-content"></div>
+          <div class="wizard-actions"><button class="secondary" id="back-step" disabled>Back</button><button class="primary" id="next-step">Continue <b>→</b></button></div>
+        </div>
+      </section>
+      <footer>© 2026 BTVG95 <span>Built for creators and developers.</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
