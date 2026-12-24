@@ -14,6 +14,8 @@ if(WIN32)
   )
   target_compile_definitions(BTVG-Core PRIVATE UNICODE _UNICODE)
   target_link_libraries(BTVG-Core PRIVATE shell32)
+endif()
+
 if(MSVC)
   target_compile_options(BTVG-Core PRIVATE /W4 /permissive-)
 else()
